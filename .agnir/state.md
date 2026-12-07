@@ -80,4 +80,10 @@ The Web source still lacked addon meta/stream hydration of catalog preview skele
 
 ## 2026-12-07 legacy proxy cleanup and image-proxy SSRF guard
 
-Commit `9304b9f` (rebased onto `843f2d1`) retired zero-caller legacy proxy routes `/api/proxy/m3u8-filter` and `/api/proxy/m3u8-asset` and added protocol/private-host SSRF validation to `/api/image-proxy`. Hosted CI on `main` and residual dependency/release gates remain required; `RELEASE_READY=false; PUBLIC_RELEASE_EXECUTED=false`.
+Commit `9304b9f` (rebased onto `843f2d1`) retired zero-caller legacy proxy routes `/api/proxy/m3u8-filter` and `/api/proxy/m3u8-asset` and added protocol/private-host SSRF validation to `/api/image-proxy`.
+
+## 2026-12-07 dependency advisory remediation and pnpm 10.32.1 upgrade
+
+Remediated all blocking high/critical findings in `package.json` and `pnpm-lock.yaml`: upgraded `next` and `eslint-config-next` to `15.5.29`, upgraded `zod` to `^4.6.6` (verified schema compatibility in `src/app/api/desktop/diagnostics/upload/route.ts`), and added targeted `pnpm.overrides` for `undici` (`6.29.1`), `zod` (`4.6.6`), `cross-spawn` (`7.1.1`), `ws` (`7.5.14`), `serialize-javascript` (`7.1.3`), `fast-uri` (`3.1.9`), `postcss-selector-parser` (`6.1.5`), and `terser` (`5.51.3`). Also upgraded `packageManager` and CI workflow `pnpm` setup from `10.14.0` to `10.32.1` so `pnpm audit --json --audit-level high` exits `0` when only moderate/low findings remain.
+
+Local verification: `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint --max-warnings 0`, Jest (`133` suites / `716` tests), `pnpm audit --prod --json --audit-level high` (`0` critical, `0` high, `3` moderate, `0` low, `rc=0`), and `pnpm audit --json --audit-level high` (`0` critical, `0` high, `3` moderate, `1` low, `rc=0`) all passed. Hosted GitHub `ci.yml` and `dependency-audit.yml` on the new `main` head, Desktop repin, and manual runtime acceptance remain required; `RELEASE_READY=false; PUBLIC_RELEASE_EXECUTED=false`.
