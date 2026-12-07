@@ -77,3 +77,7 @@ Production-only frozen audit run 39397195391 (artifact 12252495648) **also fails
 ## 2026-10-21 VOD title-card preview hydration candidate
 
 The Web source still lacked addon meta/stream hydration of catalog preview skeletons, as originally shown by conflicted old PR #1. The isolated current-Next-15 candidate repairs that product path and adds 4 focused regressions without changing the Web security lock, SDK pin or desktop API. PR and twice-main functional CI plus final three-OS installed Desktop retest remain required. No release or security-audit signoff. See `.agnir/evidence/2026-10-21-vod-hydration.md`.
+
+## 2026-12-07 legacy proxy cleanup and image-proxy SSRF guard
+
+Commit `9304b9f` (rebased onto `843f2d1`) retired zero-caller legacy proxy routes `/api/proxy/m3u8-filter` and `/api/proxy/m3u8-asset` and added protocol/private-host SSRF validation to `/api/image-proxy`. Hosted CI on `main` and residual dependency/release gates remain required; `RELEASE_READY=false; PUBLIC_RELEASE_EXECUTED=false`.
