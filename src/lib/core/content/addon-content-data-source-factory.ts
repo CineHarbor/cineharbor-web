@@ -4,6 +4,10 @@
 //! 之后复用单例。流量方向：`AddonContentDataSourceImpl` → `CoreAddonClient`（vod base）→ worker RPC
 //! → vod addon HTTP（Stremio 两步：搜索预览 / 详情 meta+stream）。
 
+import {
+  ADDONS_UPDATED_EVENT,
+  getStoredAddonOverrideUrl,
+} from "@/lib/core/addons/registry";
 import { loadCoreBridge } from "@/lib/core/bridge";
 import {
   CoreAddonClient,
@@ -22,11 +26,18 @@ const OPTIONS = { source: "vod", sourceName: "点播" };
 
 let cached: AddonContentDataSource | null = null;
 
+if (typeof window !== "undefined") {
+  window.addEventListener(ADDONS_UPDATED_EVENT, () => {
+    cached = null;
+  });
+}
+
 /** 同步返回；首次调用才 `loadCoreBridge()`，此后复用单例。 */
 export function getAddonContentDataSource(): AddonContentDataSource {
   if (!cached) {
     const bridge = loadCoreBridge();
-    const base = getAddonProviderConfig().vod;
+    const base =
+      getStoredAddonOverrideUrl("vod") ?? getAddonProviderConfig().vod;
     cached = new AddonContentDataSourceImpl(
       new CoreAddonClient(bridge, base),
       OPTIONS,

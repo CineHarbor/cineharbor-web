@@ -4,6 +4,10 @@
 //! Worker）；否则本模块被 import 但不会触发 worker，零回归。addon 直连的流量方向：
 //! `AddonLiveDataSourceImpl` → `AddonLiveClient` → `CoreAddonClient` → worker RPC → live addon HTTP。
 
+import {
+  ADDONS_UPDATED_EVENT,
+  getStoredAddonOverrideUrl,
+} from "@/lib/core/addons/registry";
 import { loadCoreBridge } from "@/lib/core/bridge";
 import {
   CoreAddonClient,
@@ -21,11 +25,18 @@ export const USE_ADDON_LIVE =
 
 let cached: AddonLiveDataSource | null = null;
 
+if (typeof window !== "undefined") {
+  window.addEventListener(ADDONS_UPDATED_EVENT, () => {
+    cached = null;
+  });
+}
+
 /** 同步返回；首次调用才 `loadCoreBridge()`（spawn worker + 四桥），此后复用单例。 */
 export function getAddonLiveDataSource(): AddonLiveDataSource {
   if (!cached) {
     const bridge = loadCoreBridge();
-    const base = getAddonProviderConfig().live;
+    const base =
+      getStoredAddonOverrideUrl("live") ?? getAddonProviderConfig().live;
     cached = new AddonLiveDataSourceImpl(
       new AddonLiveClient(new CoreAddonClient(bridge, base)),
     );

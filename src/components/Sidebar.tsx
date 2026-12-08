@@ -12,6 +12,7 @@ import {
   Home,
   Loader2,
   Menu,
+  Puzzle,
   Radio,
   Search,
   Star,
@@ -96,6 +97,11 @@ const basePrimaryItems: NavItem[] = [
     icon: Download,
     label: '下载',
     href: '/downloads',
+  },
+  {
+    icon: Puzzle,
+    label: '插件',
+    href: '/addons',
   },
 ];
 
@@ -275,6 +281,7 @@ const Sidebar = ({ onToggle, activePath }: SidebarProps) => {
       '/',
       '/search',
       '/downloads',
+      '/addons',
       ...(showFollowUpdatesEntry ? [followUpdatesHref] : []),
       ...menuItems.map((item) => item.href),
     ];

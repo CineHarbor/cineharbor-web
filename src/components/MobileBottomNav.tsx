@@ -9,6 +9,7 @@ import {
   Film,
   Home,
   Loader2,
+  Puzzle,
   Radio,
   Star,
   Tv,
@@ -67,6 +68,11 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
       label: '下载',
       href: '/downloads',
     },
+    {
+      icon: Puzzle,
+      label: '插件',
+      href: '/addons',
+    },
   ]);
 
   useEffect(() => {
@@ -111,11 +117,18 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
         });
       }
 
-      nextItems.push({
-        icon: Download,
-        label: '下载',
-        href: '/downloads',
-      });
+      nextItems.push(
+        {
+          icon: Download,
+          label: '下载',
+          href: '/downloads',
+        },
+        {
+          icon: Puzzle,
+          label: '插件',
+          href: '/addons',
+        }
+      );
 
       setNavItems(nextItems);
     };

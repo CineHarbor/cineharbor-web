@@ -3,6 +3,10 @@
 //! 与 live/vod factory 同型：首次调用才 `loadCoreBridge()`。流量：
 //! `AddonDoubanClient` → `CoreAddonClient`（douban base）→ worker RPC → douban addon HTTP。
 
+import {
+  ADDONS_UPDATED_EVENT,
+  getStoredAddonOverrideUrl,
+} from "@/lib/core/addons/registry";
 import { loadCoreBridge } from "@/lib/core/bridge";
 import {
   CoreAddonClient,
@@ -16,11 +20,18 @@ export const USE_ADDON_DOUBAN =
 
 let cached: AddonDoubanClient | null = null;
 
+if (typeof window !== "undefined") {
+  window.addEventListener(ADDONS_UPDATED_EVENT, () => {
+    cached = null;
+  });
+}
+
 /** 同步返回；首次调用才 `loadCoreBridge()`，此后复用单例。 */
 export function getAddonDoubanClient(): AddonDoubanClient {
   if (!cached) {
     const bridge = loadCoreBridge();
-    const base = getAddonProviderConfig().douban;
+    const base =
+      getStoredAddonOverrideUrl("douban") ?? getAddonProviderConfig().douban;
     cached = new AddonDoubanClient(new CoreAddonClient(bridge, base));
   }
   return cached;
